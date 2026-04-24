@@ -1,0 +1,388 @@
+MASTER PROMPT: FULL BACKEND IMPLEMENTATION FOR "GIRIRAJ STEEL" INVENTORY MANAGEMENT SYSTEM (PHP + MYSQL)
+
+You are required to build a **complete backend system in PHP (Core PHP, MySQL, and optionally minimal JavaScript)** for an industrial inventory management web application named **GiriRaj Steel**. The system supports multiple user roles and provides full CRUD operations, authentication, inventory tracking, and inquiry/order management.
+
+This prompt defines EVERYTHING required for implementation. Follow it strictly to build a production-ready academic project.
+
+---
+
+## SECTION 1: PROJECT OVERVIEW
+
+Project Name: GiriRaj Steel Inventory Management System
+
+Purpose:
+A web-based system to manage stainless steel products such as Sheets and Pipes. It allows:
+
+* Guests to view products
+* Registered users to place orders and send inquiries
+* Admin to manage inventory, products, orders, and content
+
+Technology Stack:
+
+* Frontend: HTML, CSS, Bootstrap / Tailwind
+* Backend: Core PHP
+* Database: MySQL
+* Server: Apache (XAMPP / WAMP)
+
+---
+
+## SECTION 2: USER ROLES AND ACCESS CONTROL
+
+1. Guest:
+
+* View products
+* View product details
+* Cannot place orders
+* Can send inquiry (optional login required)
+
+2. Registered User:
+
+* Login / Logout
+* View products
+* Place orders
+* View order history
+* Send inquiries
+* View inquiry responses
+
+3. Admin:
+
+* Full system access
+* Manage products (CRUD)
+* Manage inventory
+* View & update orders
+* Respond to inquiries
+* Manage FAQs
+* Manage Privacy Policy & Terms
+
+---
+
+## SECTION 3: PROJECT STRUCTURE
+
+Root/
+│
+├── index.php
+├── products.php
+├── product_details.php
+├── login.php
+├── register.php
+├── contact.php
+│
+├── user/
+│   ├── dashboard.php
+│   ├── order.php
+│   ├── order_history.php
+│   └── my_inquiries.php
+│
+├── admin/
+│   ├── dashboard.php
+│   ├── products.php
+│   ├── add_product.php
+│   ├── edit_product.php
+│   ├── inventory.php
+│   ├── orders.php
+│   ├── inquiries.php
+│   ├── faqs.php
+│   └── policies.php
+│
+├── includes/
+│   ├── db.php
+│   ├── header.php
+│   ├── footer.php
+│   └── auth.php
+
+---
+
+## SECTION 4: DATABASE DESIGN (MYSQL)
+
+Tables:
+
+1. users
+
+* id (PK)
+* name
+* email
+* password (hashed)
+* role (guest, registered, admin)
+* created_at
+
+2. products
+
+* id
+* title
+* photo_url
+* type (sheet, pipe)
+* material
+* grade
+* weight_min
+* weight_max
+* is_visible
+
+3. sheets
+
+* id
+* product_id (FK)
+* thickness
+* size
+* polish
+
+4. pipes
+
+* id
+* product_id (FK)
+* length
+* polish
+* pipe_type (welded, seamless)
+* shape (square, rectangle, circle)
+
+5. square_pipes
+
+* pipe_id
+* side_length
+* thickness
+
+6. rectangle_pipes
+
+* pipe_id
+* length
+* breadth
+* thickness
+
+7. circle_pipes
+
+* pipe_id
+* outer_diameter
+* thickness
+
+8. orders
+
+* id
+* user_id
+* status
+* created_at
+
+9. order_items
+
+* id
+* order_id
+* product_id
+* quantity
+
+10. inquiries
+
+* id
+* user_id
+* message
+* response
+* status
+* created_at
+
+11. inventory
+
+* id
+* product_id
+* stock_quantity
+
+12. faqs
+
+* id
+* question
+* answer
+
+13. policies
+
+* id
+* type (privacy, terms)
+* content
+
+---
+
+## SECTION 5: AUTHENTICATION SYSTEM
+
+Implement:
+
+* Session-based login system
+* Password hashing using password_hash()
+* Password verification using password_verify()
+
+Login Flow:
+
+* User enters email/password
+* Validate input
+* Check DB
+* Create session:
+  $_SESSION['user_id']
+  $_SESSION['role']
+
+Register Flow:
+
+* Validate input
+* Hash password
+* Insert into users table
+
+Auth Middleware (auth.php):
+
+* Check login
+* Check role
+* Redirect unauthorized users
+
+---
+
+## SECTION 6: PRODUCT MANAGEMENT LOGIC
+
+Admin can:
+
+* Add product
+* Edit product
+* Delete product
+* Toggle visibility
+
+Dynamic Logic:
+IF type = sheet:
+insert into sheets table
+
+IF type = pipe:
+insert into pipes table
+then insert into shape-specific table
+
+Use prepared statements for security.
+
+---
+
+## SECTION 7: INVENTORY MANAGEMENT
+
+* Each product has stock_quantity
+* Admin can update stock
+* Stock reduces when order placed
+
+Logic:
+IF order placed:
+inventory.stock_quantity -= quantity
+
+---
+
+## SECTION 8: ORDER SYSTEM
+
+User Flow:
+
+* Select product
+* Enter quantity
+* Submit order
+
+Backend:
+
+* Insert into orders
+* Insert into order_items
+
+Admin:
+
+* View all orders
+* Update status (Pending → Completed)
+
+---
+
+## SECTION 9: INQUIRY SYSTEM
+
+* User submits inquiry
+* Stored in inquiries table
+* Admin replies
+* User sees response
+
+Status:
+
+* Pending
+* Replied
+
+---
+
+## SECTION 10: FILTERING SYSTEM (products.php)
+
+Use GET parameters:
+products.php?type=pipe&grade=304
+
+Build dynamic SQL query:
+
+* WHERE conditions based on filters
+
+---
+
+## SECTION 11: SECURITY BEST PRACTICES
+
+* Use prepared statements (PDO/MySQLi)
+* Validate all inputs
+* Escape output (htmlspecialchars)
+* Use sessions securely
+* Prevent SQL Injection
+
+---
+
+## SECTION 12: COMMON INCLUDES
+
+db.php:
+
+* Database connection
+
+header.php:
+
+* Navbar
+* Session-based menu
+
+footer.php:
+
+* Footer
+
+auth.php:
+
+* Access control
+
+---
+
+## SECTION 13: CODING STANDARDS
+
+* Use modular code
+* Separate logic and UI
+* Use functions where needed
+* Comment important sections
+
+---
+
+## SECTION 14: ERROR HANDLING
+
+* Show user-friendly errors
+* Log technical errors
+* Handle DB failures gracefully
+
+---
+
+## SECTION 15: OPTIONAL FEATURES
+
+* Image upload for products
+* Search functionality
+* Pagination
+* AJAX filtering
+* Dashboard analytics
+
+---
+
+## SECTION 16: FINAL EXPECTATION
+
+The system must:
+
+* Be fully functional
+* Follow MVC-like separation (basic)
+* Be secure and scalable
+* Be clean and readable
+* Be suitable for final year project evaluation
+
+---
+
+## END OF MASTER PROMPT
+
+Use this prompt to generate:
+
+* Full backend PHP code
+* SQL queries
+* API logic
+* Authentication system
+* CRUD operations
+
+This is your complete blueprint for building **GiriRaj Steel Inventory System**.
